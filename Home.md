@@ -322,9 +322,14 @@ head(new_dm_tf)
 </code>
 </pre>
 
+![](https://user-images.githubusercontent.com/38639197/105326866-93467600-5c11-11eb-8f53-ca5f79866fb2.png)
+
+**서울특별시(시도코드 11)**의 대중교통 이용 패턴을 살펴보겠습니다.
+
 <pre>
 <code>
-
+new_dm_tf_SEOUL = new_dm_tf[new_dm_tf$SD_CD == 11]
+calendarHeat(dates = new_dm_tf_SEOUL$OPRAT_DATE, values = new_dm_tf_SEOUL$V1, color = "g2r", varname = "대중교통 이용 건수(서울특별시)")
 </code>
 </pre>
 
