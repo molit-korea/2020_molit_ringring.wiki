@@ -310,9 +310,15 @@ head(dm_tf)
 
 ![](https://user-images.githubusercontent.com/38639197/105326274-e66bf900-5c10-11eb-9379-6317d1fcd258.png)
 
+변수명을 엑셀파일을 참고하여 변경해주고, DSRC 데이터와 마찬가지로 date 포맷을 변경해줍니다.
+지역별로 일별 대중교통 이용량을 분석하기 위해 시도 코드와 운행 일자로 group by 하여 USE_CNT의 합을 계산합니다.
+
 <pre>
 <code>
-
+colnames(dm_tf) =  c('OPRAT_DATE', 'SD_CD', 'SGG_CD', 'TFCMN_CD', 'USE_CNT')
+dm_tf$OPRAT_DATE = as.Date(as.character(dm_tf$OPRAT_DATE), "%Y%m%d")
+new_dm_tf = dm_tf[, sum(USE_CNT), by=c("OPRAT_DATE", "SD_CD")]
+head(new_dm_tf)
 </code>
 </pre>
 
