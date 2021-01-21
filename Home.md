@@ -263,12 +263,100 @@ calendarHeat(dates = dsrc_count9$date, values = dsrc_count9$count, color = "g2r"
 </code>
 </pre>
 
+![](https://user-images.githubusercontent.com/38639197/105325696-38f8e580-5c10-11eb-8e17-1987c010ff04.png)
+
+9시 기준으로는 조금 다른 패턴을 보입니다. **2월말에서 3월초에 눈에 띄게 감소했으**며 시간이 지나면서 전년도와 비슷한 수준으로 증가했습니다. 7-8시는 출근시간대인 것을 감안할 때, 코로나 확진자 급증 이후 개인 이동 수단을 선호하게 되어 자가용 차를 타고 다니는 사람이 늘어난 것으로 예상해 볼 수 있습니다. 일반적으로 출근 시간은 9시까지이므로 **9시 이후 데이터는 유연근무제를 시행하는 회사에 출근**하거나, **휴가를 통해 놀러가는 차량**으로 볼 수 있습니다. 유연 근무제를 시행하는 회사의 경우 코로나 확진자가 급증하자 재택 근무를 시행했을 수 있고(유연근무제 근로자 10명 중 4명은 재택근무 택했다), 코로나 위험으로 외출을 자제하여 휴가를 통해 놀러가는 빈도 역시 줄어들었을 것이므로 이와 같은 결과가 나온 것이라 추측해볼 수 있습니다.
+
+## 교통 카드 데이터 시각화
+
+이번에는 대중 교통 이용량에는 어떤 변화가 생겼는지 살펴보겠습니다.
+사용한 데이터는 교통수단별 이용량(DM_TFBY_USEV_SMY.dat) 파일입니다. ( CARD_0001.zip 파일에 있습니다.) image.png
+해당 데이터를 통해 일별 대중교통 이용량을 파악할 수 있습니다.
+시도, 시군구 코드와 교통수단 코드는 아래와 같습니다.
+
 <pre>
 <code>
+dd_area = fread("C:/Users/USER/dataset/dacon/교통카드 대중교통 이용정보/DD_AREA.dat", sep='|', header = F, encoding = "UTF-8")
+dw_tfcmn = fread("C:/Users/USER/dataset/dacon/교통카드 대중교통 이용정보/DW_TFCMN.dat", sep='|', header = F, encoding = "UTF-8")
+</code>
+</pre>
+
+
+<pre>
+<code>
+dd_area
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105325922-79f0fa00-5c10-11eb-823a-33627f839e6a.png)
+![](https://user-images.githubusercontent.com/38639197/105325986-91c87e00-5c10-11eb-8c8b-4c55e47bf13a.png)
+
+<pre>
+<code>
+dw_tfcmn
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105326138-c4727680-5c10-11eb-975a-b7885feb65ce.png)
+
+다음은 교통수단별 이용량 데이터입니다.
+
+<pre>
+<code>
+dm_tf = fread("C:/Users/USER/dataset/dacon/교통카드 대중교통 이용정보/DM_TFBY_USEV_SMY.dat", sep='|', header = F)
+head(dm_tf)
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105326274-e66bf900-5c10-11eb-9379-6317d1fcd258.png)
+
+<pre>
+<code>
+
 </code>
 </pre>
 
 <pre>
 <code>
+
+</code>
+</pre>
+
+
+<pre>
+<code>
+
+</code>
+</pre>
+
+<pre>
+<code>
+
+</code>
+</pre>
+
+
+<pre>
+<code>
+
+</code>
+</pre>
+
+<pre>
+<code>
+
+</code>
+</pre>
+
+
+<pre>
+<code>
+
+</code>
+</pre>
+
+<pre>
+<code>
+
 </code>
 </pre>
