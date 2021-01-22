@@ -349,8 +349,236 @@ head(new_dm_tf2)
 </code>
 </pre>
 
+![](https://user-images.githubusercontent.com/38639197/105429112-1c05f600-5c94-11eb-8ba8-3e8be0cf536b.png)
+
+그 중 특별한 패턴을 보이는 **시외버스(TFCMN_CD 02)**와 **공항버스(TFCMN_CD 10)**에 대해 살펴보겠습니다.
+
 <pre>
 <code>
+new_dm_tf2_SEOUL_TFCNM2 = new_dm_tf2[new_dm_tf2$TFCMN_CD=="02"]
+calendarHeat(dates = new_dm_tf2_SEOUL_TFCNM2$OPRAT_DATE, values = new_dm_tf2_SEOUL_TFCNM2$V1, color = "g2r", varname = "대중교통 이용 건수(시외버스)")</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105429255-68e9cc80-5c94-11eb-9eda-d71aaa3afcd1.png)
+
+<pre>
+<code>
+new_dm_tf2_SEOUL_TFCNM2 = new_dm_tf2[new_dm_tf2$TFCMN_CD=="10"]
+calendarHeat(dates = new_dm_tf2_SEOUL_TFCNM2$OPRAT_DATE, values = new_dm_tf2_SEOUL_TFCNM2$V1, color = "g2r", varname = "대중교통 이용 건수(공항버스)")
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105429444-cb42cd00-5c94-11eb-8ad1-6446bdb32948.png)
+
+시외버스와 공항버스 모두 코로나 확진자 수가 급증한 시기부터 급격하게 감소한 것을 확인할 수 있으나, 2020년 1,2월에 이용 건수가 집중되어 있는 것은 조금 더 살펴볼 필요가 있는 것 같습니다.
+
+데이터를 조금 더 자세히 보기 위해 **시도별** 시외버스 및 공항버스 이용 건수를 시각화 했습니다.
+
+
+
+<pre>
+<code>
+dm_tf = fread("C:/Users/USER/dataset/dacon/교통카드 대중교통 이용정보/DM_TFBY_USEV_SMY.dat", sep='|', header = F)
+colnames(dm_tf) =  c('OPRAT_DATE', 'SD_CD', 'SGG_CD', 'TFCMN_CD', 'USE_CNT')
+
+dd_area = fread("C:/Users/USER/dataset/dacon/교통카드 대중교통 이용정보/DD_AREA.dat", sep='|', header = F, encoding="UTF-8")
+colnames(dd_area) = c("AREA_GB", "SD_CD", "SGG_CD", "USE_AREA_CD", "SD_NM", "SGG_NM", "EMD_NM")
+
+dm_tf$SD_NM = dd_area$SD_NM[match(dm_tf$SD_CD, dd_area$SD_CD)] # 시도 코드를 시도 이름으로 매칭하여 컬럼에 추가
+
+dm_tf$OPRAT_DATE = as.Date(as.character(dm_tf$OPRAT_DATE), "%Y%m%d")
+tfcmn02 = dm_tf[dm_tf$TFCMN_CD=="02"]
+tfcmn10 = dm_tf[dm_tf$TFCMN_CD==10]
+tfcmn02 = tfcmn02[,.(USE_CNT=sum(USE_CNT)),by=list(OPRAT_DATE, SD_NM)]
+tfcmn10 = tfcmn10[,.(USE_CNT=sum(USE_CNT)),by=list(OPRAT_DATE, SD_NM)]
+
+library(ggplot2)
+ggplot(tfcmn02, aes(x = OPRAT_DATE, y = USE_CNT)) + 
+  ggtitle("시도별 시외버스 이용 건수") +
+  geom_line(aes(color = SD_NM), size = 1) +
+  theme_minimal() + 
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, size = 20, color = "darkblue"))
+ggplot(tfcmn10, aes(x = OPRAT_DATE, y = USE_CNT)) + 
+  ggtitle("시도별 공항버스 이용 건수") +
+  geom_line(aes(color = SD_NM), size = 1) +
+  theme_minimal() + 
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, size = 20, color = "darkblue"))
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105429675-38eef900-5c95-11eb-900e-bd9e47366c06.png)
+
+중간에 선이 길게 이어지는 부분은 해당 구간에 데이터가 없어서 생긴 것입니다. **제공된 데이터는 2019년 1-5월, 2020년 1-5월**에 대한 데이터입니다.
+
+시외버스의 경우는 2019년에는 강원도와 경상북도 데이터만 있고, 2020년에는 강원도 데이터가 사라지고, 경상북도, 부산광역시, 경산남도 데이터가 포함되어 있습니다. 2019년과 2020년 데이터가 모두 있는 경상북도를 기준으로 본다면 1,2월 데이터가 작년과는 크게 차이가 없는 것을 확인할 수 있고, 2월말에 이용 수가 급감하는 것을 확인할 수 있습니다. **이를 통해 캘린더 히트맵에서 보인 1,2월에 이용 건수가 집중되어 있는 것은 데이터 수집 관련된 이슈로 보여집니다.**
+
+공항버스의 경우 인천광역시의 1월 이용 건수가 작년과 비교했을 때 3배 이상 증가한 것을 확인할 수 있습니다. 다른 시는 작년과 1월과 비교했을 때 큰 차이가 없습니다. 시외버스와 마찬가지로 데이터가 수집 된 지역이 다른지 확인하기 위해 인천광역시의 데이터만 가지고 구별 공항버스 이용 건수를 시각화했습니다.
+
+<pre>
+<code>
+dm_tf$SGG_NM = dd_area$SGG_NM[match(dm_tf$SGG_CD, dd_area$SGG_CD)] # 시군구 코드를 시군구 이름으로 매칭하여 컬럼에 추가
+
+tfcmn10 = dm_tf[dm_tf$TFCMN_CD==10]
+tfcmn10 = tfcmn10[,.(USE_CNT=sum(USE_CNT)),by=list(OPRAT_DATE, SD_NM, SGG_NM)]
+
+ggplot(tfcmn10[tfcmn10$SD_NM=='인천광역시'], aes(x = OPRAT_DATE, y = USE_CNT)) + 
+  ggtitle("인천광역시 구별 공항버스 이용 건수") +
+  geom_line(aes(color = SGG_NM), size = 1) +
+  theme_minimal() + 
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, size = 20, color = "darkblue"))
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105429815-8cf9dd80-5c95-11eb-859e-6fa9fb88599a.png)
+
+몇몇 구를 보면 2019년에 없던 데이터가 생긴 구도 있지만, 중구 데이터가 약 3배 늘은 것이 가장 먼저 보입니다. 중구는 인천국제공항이 있는 곳입니다. 혹시 작년 대비 해외여행객이 많이 늘은 것이 아닌가 해서 공항 이용자 수 통계를 찾아보았습니다. 한국공항공사 - 공항별 전년대비 통계
+
+기준 연도를 2020년, 시작 월과 종료 월을 1월, 공항 구분을 인천으로 설정했습니다. 전년대비 통계는 아래와 같습니다.
+
+<pre>
+<code>
+
+![](https://user-images.githubusercontent.com/38639197/105429957-d5b19680-5c95-11eb-94de-968745eb47d2.png)
+
+위의 표를 보면 여객 수는 2019년보다 0.9% 밖에 증가하지 않았습니다. 즉, 여행객 수가 늘어서 공항버스 이용 건수가 3배나 늘었다고 볼 수는 없는 것 같아 보입니다. 기사를 살펴봐도 이러한 상황을 설명하기는 어렵습니다. 인천공항 5월 이용객 13만명 ‘역대 최저’
+
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105430157-3e990e80-5c96-11eb-8170-0207244bb032.png)
+
+데이터가 제공되는 기간인 올해 1~5월과 지난해 같은 기간을 비교했을 때, 누적 이용객이 64.2%나 감소한 반면, 공항버스 이용 건수는 늘었다는 것은 이해가 되지 않습니다. 5월 기준으로 인천공항 이용객은 지난해 대비 무려 97.6%나 감소했음에도 불구하고 2019년과 2020년의 5월 공항버스 이용량을 보면 2020년이 오히려 2배 이상 많은 것을 확인할 수 있습니다. 데이터를 취합하는 과정에서 2020년 인천광역시 공항버스 데이터가 중복해서 여러 번 입력된 것이 아닌가하는 생각이 듭니다.
+
+<pre>
+<code>
+tfcmn10_ICN = tfcmn10[tfcmn10$SD_NM=='인천광역시',.(USE_CNT=sum(USE_CNT)),by=list(OPRAT_DATE, SD_NM)]
+ggplot(tfcmn10_ICN, aes(x = OPRAT_DATE, y = USE_CNT)) + 
+  ggtitle("인천광역시 공항버스 이용 건수") +
+  geom_line(aes(color = SD_NM), size = 1) +
+  theme_minimal() + 
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, size = 20, color = "darkblue"))
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105430220-5f616400-5c96-11eb-95d9-0e2b56110f81.png)
+
+어떠한 이유로 인해 2020년 데이터의 양이 급증했지만 코로나가 극심했던 시기부터 이용 건수는 급격하게 감소한다는 사실은 변하지 않습니다.
+
+특이한 패턴이 나온 이유를 살펴보다 잠시 딴 길로 새긴 했지만, 결론은 코로나로 인해 대중교통 이용량이 감소했다는 것입니다.
+
+### KT 유동인구 데이터 시각화
+
+코로나로 인해 **외출이 감소하면서 대중교통 이용이 줄은 것인지, 실제로 이용 빈도가 줄었는지** 확인하기 위해 KT 유동인구 데이터와 대중교통 이용건수 데이터를 함께 살펴보겠습니다.
+
+
+![](https://user-images.githubusercontent.com/38639197/105430397-b8c99300-5c96-11eb-9cdd-a30ec9f84a4e.png)
+
+<pre>
+<code>
+fpopl_2019 = fread("C:/Users/USER/dataset/dacon/KT유동인구데이터/fpopl_2019/fpopl_2019.csv")
+fpopl_2020 = fread("C:/Users/USER/dataset/dacon/KT유동인구데이터/fpopl_2020/fpopl_2020.csv")
+fpopl_2019$base_ymd = as.Date(as.character(fpopl_2019$base_ymd), "%Y%m%d")
+fpopl_2020$base_ymd = as.Date(as.character(fpopl_2020$base_ymd), "%Y%m%d")
+fpopl_2019$SD_CD = substr(fpopl_2019$adstrd_code, 1, 2)
+fpopl_2020$SD_CD = substr(fpopl_2020$adstrd_code, 1, 2)
+table(fpopl_2019$SD_CD)
+table(fpopl_2020$SD_CD)
+</code>
+</pre>
+
+      11 
+25391659 
+      11 
+25737734 
+
+
+행정동 코드를 보니 앞에 2자리가 위에서 사용한 시도 코드인 것 같아서 시도별로 몇 개씩 데이터가 있는지 먼저 확인해봤습니다. 행정동 코드 상세 테이블을 참고해보니 맨 앞이 11로 시작하는 것은 대중교통 데이터와 마찬가지로 서울특별시에 대한 코드였습니다. 따라서 제공받은 **KT 유동인구 데이터는 서울시**에 대한 데이터인 것을 확인할 수 있습니다.
+일자별로 유동인구 수를 보기 위해 데이터를 처리하고 Calendar Heat Map을 그려보았습니다.
+
+
+<pre>
+<code>
+fpopl_2019_byDate = fpopl_2019[,.(popltn_cascnt=sum(popltn_cascnt)),by=list(date = base_ymd)]
+fpopl_2020_byDate = fpopl_2020[,.(popltn_cascnt=sum(popltn_cascnt)),by=list(date = base_ymd)]
+
+fpopl_total = rbind(fpopl_2019_byDate, fpopl_2020_byDate)
+
+calendarHeat(dates = fpopl_total$date, values = fpopl_total$popltn_cascnt, color = "g2r", varname = "서울특별시 일자별 유동인구", )
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105430632-4a390500-5c97-11eb-9d2d-adf3237354de.png)
+
+유동인구 역시 코로나가 확산한 2월말부터 급감한 것을 확인할 수 있습니다. 여기까지 본다면 유동인구가 줄어서 대중교통 이용량이 줄었다고 생각할 수도 있기 때문에, **유동인구 대비 대중교통 이용량**을 살펴볼 필요가 있습니다.
+
+<pre>
+<code>
+dm_tf_SEOUL = dm_tf[dm_tf$SD_CD==11] # 서울시 대중교통 이용 건수
+dm_tf_SEOUL_byDate = dm_tf_SEOUL[,.(USE_CNT=sum(USE_CNT)), by=list(date = OPRAT_DATE)]
+
+merged_dm_fpopl = merge(dm_tf_SEOUL_byDate, fpopl_total)
+merged_dm_fpopl$ratio = merged_dm_fpopl$USE_CNT / merged_dm_fpopl$popltn_cascnt # 유동인구 대비 대중교통 이용 비율 계산
+
+calendarHeat(dates = merged_dm_fpopl$date, values = merged_dm_fpopl$ratio, color = "g2r", varname = "일자별 유동인구 대비 대중교통 이용 비율", )
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105430761-9c7a2600-5c97-11eb-80d2-376bcd601b05.png)
+
+적당한 데이터 처리와 계산을 통해 일별로 유동인구 대비 대중교통 이용 비율을 계산해서 시각화 한 결과, 대중교통 이용 비율 또한 **코로나 확산 시기에 급감**한 것을 확인할 수 있습니다. 따라서 코로나로 인해 외출이 감소했을 뿐만 아니라, 외출시에도 대중교통을 이전보다 덜 이용하게 되었다고 볼 수 있습니다.
+
+그에 비해 DSRC 데이터는 시간대별로 다르지만, 눈에 띄게 감소하진 않았으며 오히려 시간이 지남에 따라 전년도보다 증가한 것을 확인할 수 있었습니다. 즉 **사람들은 안전한 이동을 위해 많은 사람들이 이용하는 대중교통 보다 자가용 차를 선호하게 되었고, 이는 도로에 차가 많아지게 해 교통 혼잡을 불러 일으킬 수 있습니**다.
+
+### 서울시 공공 자전거 데이터 시각화
+
+앞서 분석한 내용을 통해 국민들은 코로나의 위험으로부터 벗어나기 위해 대중교통 이용을 꺼려하고 상대적으로 안전한 자차를 이용하는 것을 확인했습니다. 대중교통 이용의 감소는 도로에 차를 더욱 많게 하고, 이는 교통 혼잡을 불러 일으킬 수 있습니다. 이를 해결하기 위한 대체 이동 수단이 필요합니다. 최근 국내 및 해외에서는 코로나의 여파로 자전거의 판매량이 급증했다고 합니다(두 바퀴로 가는 지구촌… 코로나19에 ‘자전거 열풍’). 코로나 때문에 실내 운동을 하지 못하게 되자, 개인 이동수단이면서 동시에 운동까지 되는 자전거를 찾게 된 것입니다. 실제로 자전거 이용량이 많이 늘었는지 서울시 공공 자전거인 따릉이 데이터를 통해 살펴보겠습니다.
+
+
+
+<pre>
+<code>
+seoul_bike = fread("C:/Users/USER/dataset/dacon/따릉이/일일 대여건수.csv")
+seoul_bike$date = as.Date(as.character(seoul_bike$date), "%Y.%m.%d")
+seoul_bike$count = as.integer(gsub(',', '', seoul_bike$count))
+calendarHeat(dates = seoul_bike$date, values = seoul_bike$count, color = "g2r", varname = "따릉이 일별 이용 건수")
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105430909-f37ffb00-5c97-11eb-83ef-da8ecb66c323.png)
+
+일별 따릉이 이용 건수를 살펴본 결과 실제로 전년 대비 왼쪽으로 약간 쉬프트 된 것을 확인할 수 있습니다. 코로나 확진자가 증가한 이후에 대중교통 대신 따릉이를 이용 수단으로 사용한 것으로 보여집니다. 따릉이 일평균 이용자 수가 매년 증가하는 추세라서 (서울시, 따릉이 4년…누적 대여 3천만 건 돌파) 이런 결과가 나온 것일 수도 있습니다. 이를 확인하기 위해 일별 신규 가입자 수를 분석해 보았습니다.
+
+<pre>
+<code>
+seoul_bike_new = fread("C:/Users/USER/dataset/dacon/따릉이/신규가입자 정보(일별).csv", encoding="UTF-8")
+seoul_bike_new_bydate = seoul_bike_new[,.('가입 수'=sum(`가입 수`)),by=list(`가입일자`)]
+calendarHeat(dates = seoul_bike_new_bydate$`가입일자`, values = seoul_bike_new_bydate$`가입 수`, color = "g2r", varname = "따릉이 일별 신규 가입자 수")
+</code>
+</pre>
+
+![](https://user-images.githubusercontent.com/38639197/105431043-37730000-5c98-11eb-8dcf-2239003091a6.png)
+
+그 결과 일별 이용 건수와 마찬가지로 전년 대비 왼쪽으로 쉬프트 된 것을 볼 수 있습니다. 저도 따릉이 월정액권을 구매해서 출퇴근했던 이용자로써, 날씨가 너무 춥거나 너무 더울 땐 월정액권을 구매하지 않고 지하철을 이용했었습니다. 2019년 데이터 역시 조금씩 **따뜻해지는 4월부터 이용 건수와 신규 가입자 수가 증가**한 반면, **2020년**은 보다 빠르게 **3월 중순부터 증가**한 것을 볼 수 있습니다. 혹시 올해가 지난 해보다 날씨가 빨리 따뜻해졌는지를 살펴볼 필요가 있습니다.
+
+<pre>
+<code>
+temp = fread("C:/Users/USER/dataset/dacon/날씨데이터/평균기온.csv", encoding="UTF-8")
+colnames(temp) = c('date', 'avg_temp')
+temp$year = substr(temp$date,1,4)
+calendarHeat(dates = temp$date, values = temp$avg_temp, color = "g2r", varname = "서울특별시 평균 기온", )
+</code>
+</pre>
+
+<pre>
+<code>
+
+
+</code>
+</pre>
+
+<pre>
+<code>
+
 
 </code>
 </pre>
@@ -359,11 +587,6 @@ head(new_dm_tf2)
 <pre>
 <code>
 
-</code>
-</pre>
-
-<pre>
-<code>
 
 </code>
 </pre>
@@ -372,11 +595,6 @@ head(new_dm_tf2)
 <pre>
 <code>
 
-</code>
-</pre>
-
-<pre>
-<code>
 
 </code>
 </pre>
