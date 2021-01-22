@@ -569,6 +569,9 @@ calendarHeat(dates = temp$date, values = temp$avg_temp, color = "g2r", varname =
 </code>
 </pre>
 
+![](https://user-images.githubusercontent.com/38639197/105431308-b36d4800-5c98-11eb-8008-c5dea9a7c15b.png)
+
+3월 기준으로 평균 기온은 전년도와 크게 다를게 없어 보입니다. 그렇다면 혹시 2019년 3월에 비가 많이 온 것은 아닐지, 강수량 데이터를 통해 확인해보겠습니다.
 <pre>
 <code>
 
@@ -583,6 +586,51 @@ calendarHeat(dates = temp$date, values = temp$avg_temp, color = "g2r", varname =
 </code>
 </pre>
 
+
+<pre>
+<code>
+
+
+</code>
+</pre>
+
+
+<pre>
+<code>
+
+
+</code>
+</pre>
+
+<pre>
+<code>
+
+
+</code>
+</pre>
+
+
+<pre>
+<code>
+
+
+</code>
+</pre>
+
+<pre>
+<code>
+
+
+</code>
+</pre>
+
+
+<pre>
+<code>
+
+
+</code>
+</pre>
 
 <pre>
 <code>
